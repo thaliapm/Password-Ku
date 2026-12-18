@@ -1,7 +1,16 @@
 {
-  "name": "react-example",
+  "name": "password-ku",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Password Ku by Thalia PM — Local-first, zero-knowledge encrypted password vault with AES-256-GCM & Argon2id.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thaliapm/Password-Ku.git"
+  },
+  "homepage": "https://github.com/thaliapm/Password-Ku#readme",
+  "bugs": {
+    "url": "https://github.com/thaliapm/Password-Ku/issues"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
