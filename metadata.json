@@ -1,0 +1,6 @@
+{
+  "name": "Password Ku",
+  "description": "Password Ku by Thalia PM — Local-first, zero-knowledge encrypted password vault with AES-256-GCM & Argon2id.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

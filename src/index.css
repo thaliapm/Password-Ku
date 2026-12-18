@@ -1,0 +1,179 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Default: Feminine Light (Modern Feminine Security) */
+  --bg-canvas: #FFF9FC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #FDF2F7;
+  --bg-sidebar: #FCE7F0;
+  --bg-hover: #F9DCE9;
+  --bg-input: #FFFFFF;
+  --border-subtle: #F2D3E1;
+  --border-strong: #E4B4CA;
+
+  --text-primary: #492D45;
+  --text-secondary: #704B69;
+  --text-muted: #8E6A87;
+
+  --accent-primary: #BE527D;
+  --accent-primary-hover: #A63F68;
+  --accent-primary-text: #FFFFFF;
+  --accent-highlight: #EC8FB1;
+  --accent-soft: #FCE7F0;
+  --accent-soft-text: #9D3B63;
+  --accent-secondary: #DCC8F5;
+
+  --status-success: #15803D;
+  --status-success-bg: #DCFCE7;
+  --status-warning: #B45309;
+  --status-warning-bg: #FEF3C7;
+  --status-danger: #BE123C;
+  --status-danger-bg: #FFE4E6;
+
+  --radius-card: 1.25rem;
+  --radius-control: 0.875rem;
+}
+
+/* Feminine Dark */
+html.dark[data-style="feminine"] {
+  --bg-canvas: #160D14;
+  --bg-surface: #22141F;
+  --bg-surface-subtle: #2B1A27;
+  --bg-sidebar: #1B1019;
+  --bg-hover: #352031;
+  --bg-input: #1A0F18;
+  --border-subtle: #3D2438;
+  --border-strong: #57334F;
+
+  --text-primary: #FDF2F8;
+  --text-secondary: #E2C5D8;
+  --text-muted: #B690A9;
+
+  --accent-primary: #C84B7D;
+  --accent-primary-hover: #BE527D;
+  --accent-primary-text: #FFFFFF;
+  --accent-highlight: #F472B6;
+  --accent-soft: #381E32;
+  --accent-soft-text: #F9A8D4;
+  --accent-secondary: #4C3366;
+
+  --status-success: #4ADE80;
+  --status-success-bg: #143322;
+  --status-warning: #FBBF24;
+  --status-warning-bg: #36250B;
+  --status-danger: #FB7185;
+  --status-danger-bg: #3B1320;
+}
+
+/* Classic Light */
+html[data-style="classic"] {
+  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #F1F5F9;
+  --bg-sidebar: #F1F5F9;
+  --bg-hover: #E2E8F0;
+  --bg-input: #FFFFFF;
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --accent-primary: #0F766E;
+  --accent-primary-hover: #115E59;
+  --accent-primary-text: #FFFFFF;
+  --accent-highlight: #0D9488;
+  --accent-soft: #CCFBF1;
+  --accent-soft-text: #0F766E;
+  --accent-secondary: #E2E8F0;
+
+  --status-success: #15803D;
+  --status-success-bg: #DCFCE7;
+  --status-warning: #B45309;
+  --status-warning-bg: #FEF3C7;
+  --status-danger: #DC2626;
+  --status-danger-bg: #FEE2E2;
+
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+}
+
+/* Classic Dark */
+html.dark[data-style="classic"] {
+  --bg-canvas: #0F172A;
+  --bg-surface: #1E293B;
+  --bg-surface-subtle: #162032;
+  --bg-sidebar: #0B1120;
+  --bg-hover: #293548;
+  --bg-input: #0F172A;
+  --border-subtle: #334155;
+  --border-strong: #475569;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+
+  --accent-primary: #0F766E;
+  --accent-primary-hover: #0D9488;
+  --accent-primary-text: #FFFFFF;
+  --accent-highlight: #2DD4BF;
+  --accent-soft: #13383B;
+  --accent-soft-text: #5EEAD4;
+  --accent-secondary: #334155;
+
+  --status-success: #4ADE80;
+  --status-success-bg: #132F21;
+  --status-warning: #FBBF24;
+  --status-warning-bg: #34230B;
+  --status-danger: #F87171;
+  --status-danger-bg: #3B151B;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.system-motion *,
+  html.system-motion *::before,
+  html.system-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,31 @@
+export const APP_BRANDING = {
+  name: 'Password Ku',
+  attribution: 'by Thalia PM',
+  authorName: 'Thalia PM',
+  fullName: 'Password Ku by Thalia PM',
+  internalName: 'password-ku',
+  version: '1.0.0',
+  blueprintVersion: '1.3',
+  exportExtension: '.pkuvault',
+  github: {
+    owner: 'thaliapm',
+    repository: 'Password-Ku',
+    profileUrl: 'https://github.com/thaliapm',
+    repositoryUrl: 'https://github.com/thaliapm/Password-Ku',
+    releasesUrl: 'https://github.com/thaliapm/Password-Ku/releases',
+    issuesUrl: 'https://github.com/thaliapm/Password-Ku/issues',
+  },
+  tagline: {
+    id: 'Password Anda. Aman dalam Kendali Anda.',
+    en: 'Your Passwords. Your Security. Your Control.',
+  },
+  crypto: {
+    cipher: 'AES-256-GCM',
+    kdf: 'Argon2id',
+    keySizeBits: 256,
+    tagSizeBits: 128,
+    nonceSizeBits: 96,
+    saltSizeBits: 128,
+    architecture: 'Local-First · Zero-Knowledge',
+  },
+} as const;
