@@ -330,13 +330,18 @@ export async function unlockVaultWithRecoveryKey(
       throw new Error('ERR_INVALID_RECOVERY');
     }
 
-    const ciphertext = fromBase64(record.encryptedPayloadBase64);
-    const nonce = fromBase64(record.payloadNonceBase64);
-    const plaintext = await aesGcmDecrypt(ciphertext, nonce, dekBytes, aad);
-    const decoder = new TextDecoder();
-    const payload = JSON.parse(decoder.decode(plaintext)) as VaultPayload;
-    zeroizeBytes(plaintext);
-    return { payload, dekBytes };
+    try {
+      const ciphertext = fromBase64(record.encryptedPayloadBase64);
+      const nonce = fromBase64(record.payloadNonceBase64);
+      const plaintext = await aesGcmDecrypt(ciphertext, nonce, dekBytes, aad);
+      const decoder = new TextDecoder();
+      const payload = JSON.parse(decoder.decode(plaintext)) as VaultPayload;
+      zeroizeBytes(plaintext);
+      return { payload, dekBytes };
+    } catch {
+      zeroizeBytes(dekBytes);
+      throw new Error('ERR_CORRUPTED_FILE');
+    }
   } finally {
     zeroizeBytes(kek);
   }

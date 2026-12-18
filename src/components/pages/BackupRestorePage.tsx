@@ -182,9 +182,12 @@ export const BackupRestorePage: React.FC = () => {
           pushToast('error', t('auth.passwordRequired'));
           return;
         }
+        const now = new Date().toISOString();
         await createVaultFromImportedPayload(
           {
-            ...payload,
+            schemaVersion: 2,
+            vaultId: generateUuid(),
+            vaultName: payload.vaultName,
             credentials: decryptedExport.credentials,
             categories:
               decryptedExport.categories?.length > 0
@@ -192,11 +195,18 @@ export const BackupRestorePage: React.FC = () => {
                 : payload.categories,
             marks:
               decryptedExport.marks?.length > 0 ? decryptedExport.marks : payload.marks,
+            securityEvents: [],
+            settings: { ...payload.settings },
+            createdAt: now,
+            updatedAt: now,
           },
           newVaultMasterPass
         );
         setInspectedHeader(null);
         setDecryptedExport(null);
+        setImportExportPass('');
+        setNewVaultMasterPass('');
+        if (fileInputRef.current) fileInputRef.current.value = '';
         pushToast('success', t('common.success'));
         return;
       }
@@ -227,6 +237,8 @@ export const BackupRestorePage: React.FC = () => {
         );
         setInspectedHeader(null);
         setDecryptedExport(null);
+        setImportExportPass('');
+        if (fileInputRef.current) fileInputRef.current.value = '';
         pushToast(
           'success',
           t('backup.importSuccess', {
@@ -240,9 +252,16 @@ export const BackupRestorePage: React.FC = () => {
 
       // Merge Mode with conflict resolution
       const analysis = analyzeImportConflicts(activeItems, decryptedExport.credentials);
-      let added = 0;
+      let added = analysis.newItems.length;
       let updated = 0;
       let skipped = analysis.identicalIds.length;
+
+      for (const cf of analysis.conflicts) {
+        const choice = conflictChoices[cf.imported.id] || 'keep_existing';
+        if (choice === 'keep_existing') skipped += 1;
+        else if (choice === 'overwrite') updated += 1;
+        else if (choice === 'keep_both') added += 1;
+      }
 
       await updatePayload((prev) => {
         // Merge categories & marks without overwriting existing custom definitions
@@ -259,30 +278,30 @@ export const BackupRestorePage: React.FC = () => {
         ];
 
         let nextCreds = [...prev.credentials];
+        const allExistingIds = new Set(nextCreds.map((c) => c.id));
 
-        // Add truly new items
+        // Add truly new items (regenerate ID if it collides with a soft-deleted item)
         for (const item of analysis.newItems) {
-          nextCreds.push(item);
-          added += 1;
+          const safeItem = allExistingIds.has(item.id)
+            ? { ...item, id: generateUuid() }
+            : item;
+          allExistingIds.add(safeItem.id);
+          nextCreds.push(safeItem);
         }
 
         // Resolve conflicts
         for (const cf of analysis.conflicts) {
           const choice = conflictChoices[cf.imported.id] || 'keep_existing';
-          if (choice === 'keep_existing') {
-            skipped += 1;
-          } else if (choice === 'overwrite') {
+          if (choice === 'overwrite') {
             nextCreds = nextCreds.map((c) =>
               c.id === cf.existing.id ? { ...cf.imported, id: cf.existing.id } : c
             );
-            updated += 1;
           } else if (choice === 'keep_both') {
             nextCreds.push({
               ...cf.imported,
               id: generateUuid(),
               title: `${cf.imported.title} (Imported)`,
             });
-            added += 1;
           }
         }
 
@@ -306,6 +325,7 @@ export const BackupRestorePage: React.FC = () => {
       setInspectedHeader(null);
       setDecryptedExport(null);
       setImportExportPass('');
+      if (fileInputRef.current) fileInputRef.current.value = '';
       pushToast('success', t('backup.importSuccess', { added, updated, skipped }));
     } finally {
       setImportBusy(false);

@@ -17,7 +17,7 @@ import {
 const MAGIC_BYTES = [0x50, 0x4b, 0x55, 0x56]; // "PKUV"
 const FORMAT_VERSION = 1;
 const ALGORITHM_ID_ARGON2ID_AES256GCM = 1;
-const HEADER_BYTE_LENGTH = 44;
+const HEADER_BYTE_LENGTH = 52;
 const MAX_IMPORT_BYTES = 50 * 1024 * 1024; // 50 MB safety cap (BR-018)
 
 export interface PkuVaultExportPayload {
@@ -52,30 +52,8 @@ export async function encodePkuVaultFile(
     const encoder = new TextEncoder();
     const plaintext = encoder.encode(JSON.stringify(exportPayload));
 
-    // Pre-generate nonce so it can be placed inside the AAD-authenticated header
     const nonce = randomBytes(12);
-    // Wait: aesGcmEncrypt generates its own nonce; let's build header with exact nonce using WebCrypto directly or encrypt with explicit nonce
-    // Let's encrypt via WebCrypto using the exact header as AAD!
-    const header = new Uint8Array(HEADER_BYTE_LENGTH);
-    const view = new DataView(header.buffer);
-
-    // Magic: "PKUV"
-    header.set(MAGIC_BYTES, 0);
-    // Version (uint16)
-    view.setUint16(4, FORMAT_VERSION, false);
-    // Algorithm (uint8)
-    view.setUint8(6, ALGORITHM_ID_ARGON2ID_AES256GCM);
-    // Reserved (uint8)
-    view.setUint8(7, 0);
-    // KDF params
-    view.setUint32(8, kdf.memoryCostKiB, false);
-    view.setUint32(12, kdf.iterations, false);
-    view.setUint32(16, kdf.parallelism, false);
-    // Salt (16 bytes: offset 20..36)
-    header.set(salt, 20);
-    // Wait: 4 + 2 + 1 + 1 + 4 + 4 + 4 = 20. Salt = 16 -> 36. Nonce = 12 -> 48. Payload len = 4 -> 52!
-    // Let's use 52-byte header cleanly!
-    const fullHeader = new Uint8Array(52);
+    const fullHeader = new Uint8Array(HEADER_BYTE_LENGTH);
     const fView = new DataView(fullHeader.buffer);
     fullHeader.set(MAGIC_BYTES, 0);
     fView.setUint16(4, FORMAT_VERSION, false);
@@ -206,7 +184,11 @@ export async function decryptPkuVaultFile(
     if (parsed.format !== 'pkuvault' || !Array.isArray(parsed.credentials)) {
       throw new Error('ERR_CORRUPTED_FILE');
     }
-    return parsed;
+    return {
+      ...parsed,
+      categories: Array.isArray(parsed.categories) ? parsed.categories : [],
+      marks: Array.isArray(parsed.marks) ? parsed.marks : [],
+    };
   } catch (err) {
     if (err instanceof Error && err.message.startsWith('ERR_')) {
       throw err;
@@ -262,14 +244,16 @@ export function analyzeImportConflicts(
       continue;
     }
 
-    // Check username/title match with different password
-    const sameAccount = existingCredentials.find(
-      (ex) =>
-        !ex.deletedAt &&
-        ex.title.toLowerCase() === imp.title.toLowerCase() &&
-        (ex.username || ex.email) &&
-        (ex.username === imp.username || ex.email === imp.email)
-    );
+    // Check username/email match on same title (ignoring empty strings)
+    const sameAccount = existingCredentials.find((ex) => {
+      if (ex.deletedAt) return false;
+      if (ex.title.toLowerCase() !== imp.title.toLowerCase()) return false;
+      const sameUsername = Boolean(ex.username && imp.username && ex.username === imp.username);
+      const sameEmail = Boolean(
+        ex.email && imp.email && ex.email.toLowerCase() === imp.email.toLowerCase()
+      );
+      return sameUsername || sameEmail;
+    });
 
     if (sameAccount && sameAccount.password !== imp.password) {
       conflicts.push({

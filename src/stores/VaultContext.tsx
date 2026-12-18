@@ -303,10 +303,19 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       cleanPayload
     );
     await saveEncryptedVault(record);
+    const snap: LocalBackupEntry = {
+      id: generateUuid(),
+      createdAt: new Date().toISOString(),
+      itemCount: cleanPayload.credentials.filter((c) => !c.deletedAt).length,
+      reason: 'auto',
+      vaultRecord: record,
+    };
+    const nextBackups = await saveLocalBackup(snap, cleanPayload.settings.maxAutoBackups);
     zeroizeBytes(dekRef.current);
     dekRef.current = dekBytes;
     setVaultRecord(record);
     setPayload(cleanPayload);
+    setBackups(nextBackups);
     setPendingRecoveryKey(recoveryKey);
     setStatus('unlocked');
     return recoveryKey;
